@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BIBLIOTECA CAD</title>
+    <!-- Archivos locales de tu carpeta (100% sin bloqueos de red) -->
+    <script src="./three.min.js"></script>
+    <script src="./gltfloader.js"></script>
+    <script src="./OrbitControls.js"></script>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #38bdf8;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+        body { background-color: var(--bg-color); color: var(--text-main); line-height: 1.6; }
+        
+        header {
+            padding: 3rem 1.5rem;
+            text-align: center;
+            border-bottom: 1px solid #334155;
+            background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+        }
+        header h1 { font-size: 2.2rem; letter-spacing: 1px; margin-bottom: 0.5rem; }
+        header p { color: var(--text-muted); max-width: 600px; margin: 0 auto; }
+
+        .container { max-width: 1100px; margin: 0 auto; padding: 2rem 1.5rem; }
+        
+        .project-card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 3rem;
+            border: 1px solid #334155;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+
+        .viewer-wrapper {
+            position: relative;
+            width: 100%;
+            height: 500px;
+            background: radial-gradient(circle, #283548 0%, #111827 100%);
+        }
+
+        .canvas-container {
+            width: 100%;
+            height: 100%;
+            cursor: grab;
+        }
+        .canvas-container:active { cursor: grabbing; }
+
+        .loading-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: var(--accent);
+            font-weight: 600;
+            pointer-events: none;
+        }
+
+        .reset-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background-color: rgba(15, 23, 42, 0.85);
+            color: var(--text-main);
+            border: 1px solid #475569;
+            padding: 0.45rem 0.9rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: background-color 0.2s, border-color 0.2s;
+            z-index: 10;
+        }
+        .reset-btn:hover {
+            background-color: var(--accent);
+            color: #0f172a;
+            border-color: var(--accent);
+            font-weight: 600;
+        }
+
+        .controls-hint {
+            background-color: #0f172a;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            text-align: center;
+            padding: 0.6rem;
+            border-top: 1px solid #334155;
+            border-bottom: 1px solid #334155;
+        }
+
+        .project-info { padding: 1.5rem 2rem; }
+        .project-info h2 { font-size: 1.5rem; margin-bottom: 0.5rem; color: var(--accent); }
+        .project-info p { color: #cbd5e1; margin-bottom: 1.2rem; }
+        
+        .specs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            font-size: 0.9rem;
+        }
+        .spec-badge {
+            background-color: #0f172a;
+            padding: 0.4rem 0.8rem;
+            border-radius: 6px;
+            border: 1px solid #334155;
+            color: var(--text-muted);
+        }
+        .spec-badge strong { color: var(--text-main); }
+
+        footer { text-align: center; padding: 2rem; color: var(--text-muted); font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>BIBLIOTECA CAD</h1>
+        <p>Portafolio interactivo de piezas, ensambles y desarrollo de producto. Inspecciona cada modelo en 3D directamente desde tu navegador.</p>
+    </header>
+
+    <main class="container">
+
+        <!-- PROYECTO 1 -->
+        <article class="project-card">
+            <div class="viewer-wrapper">
+                <div id="loading-1" class="loading-text">Cargando modelo 3D...</div>
+                <div id="visor-1" class="canvas-container"></div>
+                <button class="reset-btn" id="btn-reset-1">🎯 Centrar vista</button>
+            </div>
+            
+            <div class="controls-hint">
+                🖱️ Clic izq. para rotar • ✋ Clic der. (o 2 dedos) para desplazar • 🔍 Rueda o pellizco para zoom
+            </div>
+
+            <div class="project-info">
+                <h2>01. Módulo Transportador de Rodillos</h2>
+                <p>Ensamble mecánico con estructura lateral troquelada y rodillos de transmisión montados sobre bastidor rígido.</p>
+                <div class="specs">
+                    <span class="spec-badge"><strong>Material:</strong> Acero al Carbón / Galvanizado / Pintura Electrostática / Acero Inoxidable</span>
+                </div>
+            </div>
+        </article>
+
+    </main>
+
+    <footer>
+        <p>© 2026 BIBLIOTECA CAD — Contacto: tu.correo@ejemplo.com</p>
+    </footer>
+
+    <script>
+        function iniciarVisor3D(containerId, loadingId, resetBtnId, archivoGlb) {
+            const container = document.getElementById(containerId);
+            const loadingText = document.getElementById(loadingId);
+            const resetBtn = document.getElementById(resetBtnId);
+
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 10000);
+            
+            const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            renderer.outputEncoding = THREE.sRGBEncoding;
+            container.appendChild(renderer.domElement);
+
+            // Iluminación de estudio industrial
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.65);
+            scene.add(ambientLight);
+
+            const dirLight1 = new THREE.DirectionalLight(0xffffff, 0.95);
+            dirLight1.position.set(10, 20, 15);
+            scene.add(dirLight1);
+
+            const dirLight2 = new THREE.DirectionalLight(0x93c5fd, 0.5);
+            dirLight2.position.set(-15, -10, -10);
+            scene.add(dirLight2);
+
+            // Controles de órbita calibrados (Rotar, Desplazar y Zoom)
+            const controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.05;
+            controls.rotateSpeed = 0.08;
+            controls.panSpeed = 0.08;
+            controls.zoomSpeed = 0.6;
+
+            let initialCamPos = new THREE.Vector3();
+
+            // Cargar modelo GLB y centrarlo automáticamente
+            const loader = new THREE.GLTFLoader();
+            loader.load(archivoGlb, function (gltf) {
+                const model = gltf.scene;
+                
+                // Calcular centro y tamaño real de la pieza
+                const box = new THREE.Box3().setFromObject(model);
+                const center = box.getCenter(new THREE.Vector3());
+                const size = box.getSize(new THREE.Vector3());
+                
+                // Mover pieza al origen (0,0,0)
+                model.position.sub(center);
+                scene.add(model);
+
+                // Ajustar distancia de cámara según tamaño
+                const maxDim = Math.max(size.x, size.y, size.z);
+                const fov = camera.fov * (Math.PI / 180);
+                let cameraZ = Math.abs(maxDim / 2 / Math.tan(fov / 2)) * 1.6;
+
+                camera.position.set(cameraZ * 0.8, cameraZ * 0.6, cameraZ * 0.8);
+                camera.near = maxDim / 100;
+                camera.far = maxDim * 100;
+                camera.updateProjectionMatrix();
+
+                initialCamPos.copy(camera.position);
+                controls.target.set(0, 0, 0);
+                controls.update();
+
+                loadingText.style.display = 'none';
+            }, undefined, function (error) {
+                loadingText.innerText = 'Error al cargar el modelo 3D';
+                loadingText.style.color = '#f87171';
+                console.error(error);
+            });
+
+            // Botón centrar vista
+            resetBtn.addEventListener('click', () => {
+                camera.position.copy(initialCamPos);
+                controls.target.set(0, 0, 0);
+                controls.update();
+            });
+
+            // Ajustar si cambia tamaño de ventana
+            window.addEventListener('resize', () => {
+                camera.aspect = container.clientWidth / container.clientHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(container.clientWidth, container.clientHeight);
+            });
+
+            function animate() {
+                requestAnimationFrame(animate);
+                controls.update();
+                renderer.render(scene, camera);
+            }
+            animate();
+        }
+
+        // Iniciar el Proyecto 1
+        iniciarVisor3D('visor-1', 'loading-1', 'btn-reset-1', './pieza1.glb');
+    </script>
+
+</body>
+</html>
