@@ -134,7 +134,7 @@
             </div>
             
             <div class="controls-hint">
-                🖱️ Clic izq. para rotar • ✋ Clic der. (o 2 dedos) para desplazar • 🔍 Rueda o pellizco para zoom
+                🖱️ Clic izq. para rotar • ✋ Clic der. (o 2 dedos) para mover horizontal/vertical • 🔍 Rueda o pellizco para zoom
             </div>
 
             <div class="project-info">
@@ -157,6 +157,9 @@
             const container = document.getElementById(containerId);
             const loadingText = document.getElementById(loadingId);
             const resetBtn = document.getElementById(resetBtnId);
+
+            // Evitar menú contextual del navegador al hacer clic derecho en el visor
+            container.addEventListener('contextmenu', (e) => e.preventDefault());
 
             const scene = new THREE.Scene();
             const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 10000);
@@ -188,6 +191,13 @@
             const controls = new THREE.OrbitControls(camera, renderer.domElement);
             controls.enableDamping = true;
             controls.dampingFactor = 0.05;
+            controls.enablePan = true;
+            controls.screenSpacePanning = true; // Desplazamiento exacto horizontal (X) y vertical (Y) en pantalla
+            controls.mouseButtons = {
+                LEFT: THREE.MOUSE.ROTATE,
+                MIDDLE: THREE.MOUSE.DOLLY,
+                RIGHT: THREE.MOUSE.PAN
+            };
             controls.rotateSpeed = 0.08;
             controls.panSpeed = 0.08;
             controls.zoomSpeed = 0.6;
@@ -208,7 +218,6 @@
                     if (child.isMesh && child.material) {
                         const mat = child.material;
                         if (mat.metalness > 0.4) {
-                            // Si el color base es muy claro/blanco, lo pasamos a gris acero medio
                             if (mat.color.r > 0.6 && mat.color.g > 0.6 && mat.color.b > 0.6) {
                                 mat.color.setHex(0x64748b);
                             }
@@ -250,6 +259,8 @@
                 controls.target.set(0, 0, 0);
                 controls.update();
             });
+
+
 
             window.addEventListener('resize', () => {
                 camera.aspect = container.clientWidth / container.clientHeight;
