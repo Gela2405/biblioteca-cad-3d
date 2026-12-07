@@ -4,9 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>BIBLIOTECA CAD</title>
-    <!-- Archivos locales de tu carpeta (100% sin bloqueos de red) -->
+    <!-- Archivos locales de tu carpeta (incluye soporte Draco) -->
     <script src="./three.min.js"></script>
     <script src="./gltfloader.js"></script>
+    <script src="./DRACOLoader.js"></script>
     <script src="./OrbitControls.js"></script>
     <style>
         :root {
@@ -149,7 +150,7 @@
     </main>
 
     <footer>
-        <p>© 2026 BIBLIOTECA CAD — Contacto: tu.correo@ejemplo.com</p>
+        <p>© 2026 BIBLIOTECA CAD</p>
     </footer>
 
     <script>
@@ -165,21 +166,27 @@
             renderer.setSize(container.clientWidth, container.clientHeight);
             renderer.setPixelRatio(window.devicePixelRatio);
             renderer.outputEncoding = THREE.sRGBEncoding;
+            renderer.toneMapping = THREE.ACESFilmicToneMapping;
+            renderer.toneMappingExposure = 1.1;
             container.appendChild(renderer.domElement);
 
-            // Iluminación de estudio industrial
-            const ambientLight = new THREE.AmbientLight(0xffffff, 0.65);
+            // Iluminación para resaltar colores y acabados metálicos/pintura
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
             scene.add(ambientLight);
 
-            const dirLight1 = new THREE.DirectionalLight(0xffffff, 0.95);
+            const hemiLight = new THREE.HemisphereLight(0xffffff, 0x334155, 0.8);
+            hemiLight.position.set(0, 50, 0);
+            scene.add(hemiLight);
+
+            const dirLight1 = new THREE.DirectionalLight(0xffffff, 1.1);
             dirLight1.position.set(10, 20, 15);
             scene.add(dirLight1);
 
-            const dirLight2 = new THREE.DirectionalLight(0x93c5fd, 0.5);
+            const dirLight2 = new THREE.DirectionalLight(0x93c5fd, 0.6);
             dirLight2.position.set(-15, -10, -10);
             scene.add(dirLight2);
 
-            // Controles de órbita calibrados (Rotar, Desplazar y Zoom)
+            // Controles de órbita calibrados
             const controls = new THREE.OrbitControls(camera, renderer.domElement);
             controls.enableDamping = true;
             controls.dampingFactor = 0.05;
@@ -189,8 +196,13 @@
 
             let initialCamPos = new THREE.Vector3();
 
-            // Cargar modelo GLB y centrarlo automáticamente
+            // Configurar decodificador Draco local
+            const dracoLoader = new THREE.DRACOLoader();
+            dracoLoader.setDecoderPath('./');
+
             const loader = new THREE.GLTFLoader();
+            loader.setDRACOLoader(dracoLoader);
+
             loader.load(archivoGlb, function (gltf) {
                 const model = gltf.scene;
                 
