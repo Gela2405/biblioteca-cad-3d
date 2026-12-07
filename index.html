@@ -144,6 +144,34 @@
         .spec-badge strong { color: var(--text-main); }
 
         footer { text-align: center; padding: 2rem; color: var(--text-muted); font-size: 0.9rem; }
+.nav-menu {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+        }
+        .nav-btn {
+            text-decoration: none;
+            padding: 0.6rem 1.4rem;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+            border: 1px solid rgba(56, 189, 248, 0.4);
+            color: var(--text-main);
+            background-color: rgba(18, 22, 66, 0.7);
+        }
+        .nav-btn:hover {
+            border-color: var(--accent);
+            background-color: rgba(56, 189, 248, 0.15);
+        }
+        .nav-btn.active {
+            background-color: var(--accent);
+            color: #08083a;
+            border-color: var(--accent);
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.4);
+        }
     </style>
 </head>
 <body>
@@ -216,6 +244,10 @@
     <header>
         <h1>BIBLIOTECA CAD</h1>
         <p>Portafolio interactivo de piezas, ensambles y desarrollo de producto. Inspecciona cada modelo en 3D directamente desde tu navegador.</p>
+        <nav class="nav-menu">
+            <a href="./index.html" class="nav-btn active">Conveyor Modelo LR</a>
+            <a href="./modelo-rb.html" class="nav-btn">Conveyor Modelo RB</a>
+        </nav>
     </header>
 
     <main class="container">
