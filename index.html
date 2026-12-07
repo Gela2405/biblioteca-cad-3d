@@ -49,9 +49,11 @@
         .canvas-container {
             width: 100%;
             height: 100%;
-            cursor: grab;
+            cursor: default !important;
         }
-        .canvas-container:active { cursor: grabbing; }
+        .canvas-container canvas {
+            cursor: default !important;
+        }
 
         .loading-text {
             position: absolute;
@@ -158,8 +160,7 @@
             const loadingText = document.getElementById(loadingId);
             const resetBtn = document.getElementById(resetBtnId);
 
-            // Evitar menú contextual del navegador al hacer clic derecho en el visor
-            container.addEventListener('contextmenu', (e) => e.preventDefault());
+            container.addEventListener('contextmenu', function(e) { e.preventDefault(); });
 
             const scene = new THREE.Scene();
             const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 10000);
@@ -172,7 +173,6 @@
             renderer.toneMappingExposure = 1.0;
             container.appendChild(renderer.domElement);
 
-            // Iluminación direccional marcada para resaltar brillos cilíndricos del metal
             const ambientLight = new THREE.AmbientLight(0xffffff, 0.35);
             scene.add(ambientLight);
 
@@ -191,13 +191,10 @@
             const controls = new THREE.OrbitControls(camera, renderer.domElement);
             controls.enableDamping = true;
             controls.dampingFactor = 0.05;
+            controls.enableRotate = true;
+            controls.enableZoom = true;
             controls.enablePan = true;
-            controls.screenSpacePanning = true; // Desplazamiento exacto horizontal (X) y vertical (Y) en pantalla
-            controls.mouseButtons = {
-                LEFT: THREE.MOUSE.ROTATE,
-                MIDDLE: THREE.MOUSE.DOLLY,
-                RIGHT: THREE.MOUSE.PAN
-            };
+            controls.screenSpacePanning = true;
             controls.rotateSpeed = 0.08;
             controls.panSpeed = 0.08;
             controls.zoomSpeed = 0.6;
@@ -213,8 +210,7 @@
             loader.load(archivoGlb, function (gltf) {
                 const model = gltf.scene;
                 
-                // Calibrar tono gris acero galvanizado/inox en materiales metálicos claros
-                model.traverse((child) => {
+                model.traverse(function(child) {
                     if (child.isMesh && child.material) {
                         const mat = child.material;
                         if (mat.metalness > 0.4) {
@@ -254,15 +250,13 @@
                 console.error(error);
             });
 
-            resetBtn.addEventListener('click', () => {
+            resetBtn.addEventListener('click', function() {
                 camera.position.copy(initialCamPos);
                 controls.target.set(0, 0, 0);
                 controls.update();
             });
 
-
-
-            window.addEventListener('resize', () => {
+            window.addEventListener('resize', function() {
                 camera.aspect = container.clientWidth / container.clientHeight;
                 camera.updateProjectionMatrix();
                 renderer.setSize(container.clientWidth, container.clientHeight);
