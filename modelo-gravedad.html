@@ -335,21 +335,35 @@
             const loader = new THREE.GLTFLoader();
             loader.setDRACOLoader(dracoLoader);
 
-            loader.load(archivoGlb, function (gltf) {
-                const model = gltf.scene;
-                
-                model.traverse(function(child) {
-                    if (child.isMesh && child.material) {
-                        const mat = child.material;
-                        if (mat.metalness > 0.4) {
-                            if (mat.color.r > 0.6 && mat.color.g > 0.6 && mat.color.b > 0.6) {
-                                mat.color.setHex(0x64748b);
-                            }
-                            mat.metalness = 0.65;
-                            mat.roughness = 0.28;
-                        }
-                    }
-                });
+           loader.load(archivoGlb, function (gltf) {
+    const model = gltf.scene;
+
+    model.traverse(function(child) {
+        if (child.isMesh && child.material) {
+            const mat = child.material;
+            if (mat.metalness > 0.4) {
+                if (mat.color.r > 0.6 && mat.color.g > 0.6 && mat.color.b > 0.6) {
+                    mat.color.setHex(0x64748b);
+                }
+                mat.metalness = 0.65;
+                mat.roughness = 0.28;
+            }
+
+            // --- CÓDIGO AGREGADO PARA EL CONTORNO NEGRO ---
+            mat.polygonOffset = true;
+            mat.polygonOffsetFactor = 1;
+            mat.polygonOffsetUnits = 1;
+
+            const edges = new THREE.EdgesGeometry(child.geometry, 20);
+            const line = new THREE.LineSegments(
+                edges,
+                new THREE.LineBasicMaterial({ color: 0x000000 })
+            );
+            child.add(line);
+            // ----------------------------------------------
+        }
+    });
+
 
                 const box = new THREE.Box3().setFromObject(model);
                 const center = box.getCenter(new THREE.Vector3());
