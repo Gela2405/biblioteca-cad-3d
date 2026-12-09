@@ -354,12 +354,17 @@
             mat.polygonOffsetFactor = 1;
             mat.polygonOffsetUnits = 1;
 
-            const edges = new THREE.EdgesGeometry(child.geometry, 20);
+                       const edges = new THREE.EdgesGeometry(child.geometry, 25); // Subimos a 25 para limpiar rayas extra en rodillos
             const line = new THREE.LineSegments(
                 edges,
-                new THREE.LineBasicMaterial({ color: 0x000000 })
+                new THREE.LineBasicMaterial({ 
+                    color: 0x334155, // Gris pizarra oscuro en lugar de negro puro (0x000000)
+                    transparent: true, 
+                    opacity: 0.65 // Controla qué tan marcada o suave es la línea (0.1 a 1.0)
+                })
             );
             child.add(line);
+
             // ----------------------------------------------
         }
     });
